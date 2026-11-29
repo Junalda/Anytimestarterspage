@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 
 const WA = 'https://wa.me/31643187444';
 const files = ['dist/start/index.html', 'dist/en/start/index.html'];
-const allowedEuro = new Set(['€35', '€90', '€165', '€200', '€300', '€400', '€750', '€30', '€27,50', '€25', '€5', '€7,50', '€10']);
+const allowedEuro = new Set(['€35', '€90', '€165', '€200', '€300', '€400', '€510', '€30', '€27,50', '€25', '€5', '€7,50', '€10']);
 let fail = 0;
 const bad = (f, m) => { fail++; console.error(`✗ ${f}: ${m}`); };
 
