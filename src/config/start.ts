@@ -21,6 +21,8 @@ export const links = {
   contact: 'https://anytimemusic.nl/contact',
   /** Zonder de QR-trackingparameters, zodat bezoeken niet als QR-scan meetellen. */
   instagram: 'https://www.instagram.com/anytimemusicstudio/',
+  /** Instagram-DM, keyword CONTENT DAY. */
+  instagramDm: 'https://ig.me/m/anytimemusicstudio',
 } as const;
 
 export const whatsapp = {
@@ -46,30 +48,44 @@ export const business = {
 /** Losse boeking, prijs per uur in euro. */
 export const singleHourPrice = 35;
 
+export type Audience = 'producers-solo' | 'producers-artists' | 'bands' | 'bands-weekly';
+
 export interface Plan {
   /** Stabiele sleutel, ook gebruikt in data-cta (plan-200). */
   id: string;
   price: number;
   hours: number;
   popular?: boolean;
+  audience: Audience;
 }
 
 export const plans: Plan[] = [
-  { id: '90', price: 90, hours: 3 },
-  { id: '165', price: 165, hours: 6 },
-  { id: '200', price: 200, hours: 8, popular: true },
-  { id: '300', price: 300, hours: 12 },
-  { id: '400', price: 400, hours: 16 },
+  { id: '90', price: 90, hours: 3, audience: 'producers-solo' },
+  { id: '165', price: 165, hours: 6, audience: 'producers-solo' },
+  { id: '200', price: 200, hours: 8, popular: true, audience: 'producers-artists' },
+  { id: '300', price: 300, hours: 12, audience: 'bands' },
+  { id: '400', price: 400, hours: 16, audience: 'bands-weekly' },
 ];
 
-export const productionDay = {
-  price: 750,
+/** Content Day. Alleen Starter heeft een publieke prijs. Monthly en Growth via DM. */
+export const contentDay = {
+  fromPrice: 510,
   vatIncluded: false,
-  sessionHours: 3,
-  videos: 4,
-  photos: 4,
-  deliveryWorkdays: 5,
 } as const;
+
+export type ContentOptionId = 'starter' | 'monthly' | 'growth';
+
+export interface ContentOption {
+  id: ContentOptionId;
+  /** Ontbreekt bij Monthly en Growth: die prijs tonen we niet. */
+  fromPrice?: number;
+}
+
+export const contentOptions: ContentOption[] = [
+  { id: 'starter', fromPrice: 510 },
+  { id: 'monthly' },
+  { id: 'growth' },
+];
 
 /* ─────────────────────────── Helpers ─────────────────────────── */
 

@@ -1,6 +1,6 @@
 # anytimemusic.nl/start
 
-Startpagina met een snelle route naar verkoop: repetitieruimte-abonnement (#ruimte) of productiedag (#content).
+Startpagina met een snelle route naar verkoop: repetitieruimte-abonnement (#ruimte) of Content Day (#content).
 Astro, statische output, geen client-JavaScript. Brand tokens en ∞-icoon komen uit `Junalda/anytimemusicstudio`.
 
 ```bash
