@@ -12,7 +12,7 @@ import Analytics from '@vercel/analytics/astro';
 import SpeedInsights from '@vercel/speed-insights/astro';
 import { t, type Lang } from '../i18n/start';
 import {
-  links, plans, productionDay, singleHourPrice, business,
+  links, plans, contentDay, contentOptions, singleHourPrice, business,
   perHour, waLink, eur, whatsapp,
 } from '../config/start';
 
@@ -39,6 +39,7 @@ const offers = [
       '@type': 'UnitPriceSpecification',
       price: p.price.toFixed(2),
       priceCurrency: 'EUR',
+      valueAddedTaxIncluded: false,
       referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitCode: 'MON' },
     },
     eligibleQuantity: { '@type': 'QuantitativeValue', value: p.hours, unitCode: 'HUR' },
@@ -53,21 +54,22 @@ const offers = [
       '@type': 'UnitPriceSpecification',
       price: singleHourPrice.toFixed(2),
       priceCurrency: 'EUR',
+      valueAddedTaxIncluded: false,
       referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitCode: 'HUR' },
     },
   },
   {
     '@type': 'Offer',
-    name: lang === 'nl' ? 'Productiedag muziekcontent (4 video\'s + 4 foto\'s)' : 'Music content production day (4 videos + 4 photos)',
+    name: 'Content Day Starter (2 posts)',
     description: c.content.sub,
-    price: productionDay.price.toFixed(2),
+    price: contentDay.fromPrice.toFixed(2),
     priceCurrency: 'EUR',
     url: `${canonical}#content`,
     priceSpecification: {
       '@type': 'PriceSpecification',
-      price: productionDay.price.toFixed(2),
+      price: contentDay.fromPrice.toFixed(2),
       priceCurrency: 'EUR',
-      valueAddedTaxIncluded: productionDay.vatIncluded,
+      valueAddedTaxIncluded: contentDay.vatIncluded,
     },
   },
 ];
@@ -166,6 +168,13 @@ const jsonLd = [
             <span class="grad">{c.hero.title[1]}</span>
           </h1>
           <p class="hero__sub">{c.hero.sub}</p>
+          <p class="hero__price">{c.hero.membership}</p>
+
+          <ul class="trust" role="list">
+            {c.hero.trust.map((item) => (
+              <li><Icon name="infinity" size={18} class="inf" />{item}</li>
+            ))}
+          </ul>
 
           <div class="choices">
             <a class="choice" href="#ruimte" data-cta="choice-ruimte" data-cta-type="anchor">
@@ -180,15 +189,12 @@ const jsonLd = [
             </a>
           </div>
 
-          <a class="btn btn--wa btn--block-m hero__wa" href={waLink(c.heroWaMsg)} target="_blank" rel="noopener" data-cta="whatsapp-hero" data-cta-type="whatsapp">
-            <Icon name="whatsapp" size={20} /><span>{c.hero.whatsapp}</span>
-          </a>
-
-          <ul class="trust" role="list">
-            {c.hero.trust.map((item) => (
-              <li><Icon name="infinity" size={18} class="inf" />{item}</li>
-            ))}
-          </ul>
+          <div class="hero__ctas">
+            <a class="btn btn--primary btn--block-m" href={links.contact} data-cta="contact-hero" data-cta-type="contact">{c.hero.tour}</a>
+            <a class="btn btn--wa btn--block-m" href={waLink(c.heroWaMsg)} target="_blank" rel="noopener" data-cta="whatsapp-hero" data-cta-type="whatsapp">
+              <Icon name="whatsapp" size={20} /><span>{c.hero.whatsapp}</span>
+            </a>
+          </div>
         </div>
       </section>
 
@@ -213,6 +219,7 @@ const jsonLd = [
           <p class="eyebrow">{c.room.eyebrow}</p>
           <h2 id="ruimte-title" class="h2">{c.room.title}</h2>
           <p class="lead">{c.room.sub}</p>
+          <p class="fine">{c.room.vat}</p>
 
           <ul class="plans" role="list">
             {plans.map((p) => {
@@ -221,6 +228,7 @@ const jsonLd = [
                 <li class:list={['card', 'plan', { 'plan--popular': p.popular }]}>
                   {p.popular && <span class="badge">{c.room.popular}</span>}
                   <p class="plan__hours">{c.room.hours(p.hours)}</p>
+                  <p class="plan__who">{c.room.audience[p.audience]}</p>
                   <p class="plan__price"><span class="plan__amount">{eur(p.price)}</span> <span class="plan__per">{c.room.perMonth}</span></p>
                   <p class="plan__ph">
                     <strong>{c.room.perHour(ph)}</strong>
@@ -248,41 +256,41 @@ const jsonLd = [
         </div>
       </section>
 
-      <!-- 5. Pad B: content -->
+      <!-- 5. Pad B: Content Day -->
       <section id="content" class="section" aria-labelledby="content-title">
         <div class="container">
           <div class="card prod">
-            <div class="prod__main">
-              <p class="eyebrow">{c.content.eyebrow}</p>
-              <h2 id="content-title" class="h2">{c.content.title}</h2>
-              <p class="lead">{c.content.sub}</p>
-              <p class="prod__price"><span class="plan__amount">{c.content.price}</span> <span class="plan__per">{c.content.vat}</span></p>
-              <ul class="checks" role="list">
-                {c.content.checklist.map((item) => (
-                  <li><Icon name="check" size={18} class="check" />{item}</li>
-                ))}
-              </ul>
-              <div class="prod__ctas">
-                <a class="btn btn--primary btn--block-m" href={waLink(c.content.waMsg)} target="_blank" rel="noopener" data-cta="productiedag-whatsapp" data-cta-type="whatsapp">
-                  <Icon name="whatsapp" size={20} /><span>{c.content.cta}</span>
-                </a>
-                <a class="link" href={links.contact} data-cta="productiedag-contact" data-cta-type="contact">{c.content.secondary} <Icon name="arrow" size={16} /></a>
-              </div>
-            </div>
-
-            <div class="prod__timeline">
-              <h3 class="h3">{c.content.timelineTitle}</h3>
-              <ol class="weeks" role="list">
-                {[1, 2, 3, 4].map((n) => (
-                  <li class="week">
-                    <span class="week__n">{c.content.week(n)}</span>
-                    <span class="week__items">
-                      <span class="chip">🎬 {c.content.weekItems[0]}</span>
-                      <span class="chip">📸 {c.content.weekItems[1]}</span>
-                    </span>
+            <p class="eyebrow">{c.content.eyebrow}</p>
+            <h2 id="content-title" class="h2">{c.content.title}</h2>
+            <p class="lead">{c.content.sub}</p>
+            <p class="prod__price">
+              <span class="prod__from">{c.content.fromWord}</span>
+              <span class="plan__amount">{eur(contentDay.fromPrice)}</span>
+              <span class="plan__per">{c.content.vat}</span>
+            </p>
+            <ul class="tiers" role="list">
+              {contentOptions.map((option) => {
+                const copy = c.content.options[option.id];
+                return (
+                  <li class="tier">
+                    <p class="tier__name">{copy.name}</p>
+                    <p class="tier__detail">{copy.detail}</p>
+                    {copy.note && <p class="tier__note">{copy.note}</p>}
+                    {option.fromPrice != null && (
+                      <p class="tier__price">
+                        <span class="tier__from">{c.content.fromWord}</span>
+                        <span class="plan__amount">{eur(option.fromPrice)}</span>
+                        <span class="plan__per">{c.content.vat}</span>
+                      </p>
+                    )}
+                    {copy.via && <p class="tier__via">{copy.via}</p>}
                   </li>
-                ))}
-              </ol>
+                );
+              })}
+            </ul>
+            <div class="prod__ctas">
+              <a class="btn btn--primary btn--block-m" href={links.instagramDm} target="_blank" rel="noopener" data-cta="content-day-dm" data-cta-type="social">{c.content.cta}</a>
+              <a class="link" href={links.contact} data-cta="content-day-tour" data-cta-type="contact">{c.hero.tour} <Icon name="arrow" size={16} /></a>
             </div>
           </div>
         </div>
@@ -334,10 +342,10 @@ const jsonLd = [
             <h2 class="h2">{c.final.title}</h2>
             <p class="lead">{c.final.text}</p>
             <div class="final__ctas">
+              <a class="btn btn--primary" href={links.contact} data-cta="contact-final" data-cta-type="contact">{c.final.tour}</a>
               <a class="btn btn--wa" href={waLink(c.final.waMsg)} target="_blank" rel="noopener" data-cta="whatsapp-final" data-cta-type="whatsapp">
                 <Icon name="whatsapp" size={20} /><span>{c.final.wa}</span>
               </a>
-              <a class="btn btn--ghost" href={links.contact} data-cta="contact-final" data-cta-type="contact">{c.final.tour}</a>
             </div>
           </div>
         </div>
@@ -356,8 +364,8 @@ const jsonLd = [
     </footer>
 
     <!-- Sticky balk (alleen mobiel) -->
-    <div class="sticky" role="region" aria-label={lang === 'nl' ? 'Snel boeken' : 'Quick booking'}>
-      <a class="btn btn--primary" href={links.booking} data-cta="book-sticky" data-cta-type="booking">{c.sticky.book}</a>
+    <div class="sticky" role="region" aria-label={lang === 'nl' ? 'Gratis rondleiding' : 'Free tour'}>
+      <a class="btn btn--primary" href={links.contact} data-cta="contact-sticky" data-cta-type="contact">{c.hero.tour}</a>
       <a class="btn btn--wa" href={waLink(c.stickyWaMsg)} target="_blank" rel="noopener" data-cta="whatsapp-sticky" data-cta-type="whatsapp">
         <Icon name="whatsapp" size={20} /><span>{c.sticky.wa}</span>
       </a>
@@ -394,7 +402,8 @@ const jsonLd = [
   .eyebrow { font-size: .78rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--rose-300); margin: 0 0 .8rem; }
   .h2 { font-size: clamp(1.6rem, 4.5vw, 2.4rem); line-height: 1.1; letter-spacing: -.03em; margin: 0 0 .75rem; }
   .h3 { font-size: 1.05rem; margin: 0 0 1rem; color: var(--text-muted); font-weight: 600; }
-  .lead { color: var(--text-muted); margin: 0 0 1.75rem; max-width: 40rem; }
+  .lead { color: var(--text-muted); margin: 0 0 1.75rem; max-width: 42rem; }
+  .fine { color: var(--text-faint); font-size: .85rem; margin: -1rem 0 1.4rem; }
   .grad { background: var(--grad-rose); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .inf { color: var(--rose-300); flex: none; }
 
@@ -436,7 +445,14 @@ const jsonLd = [
   .hero { padding: clamp(2.25rem, 7vw, 5rem) 0 clamp(2rem, 5vw, 3.5rem); }
   .hero__title { font-size: clamp(2.2rem, 8.5vw, 4.25rem); line-height: 1.02; letter-spacing: -.04em; margin: 0 0 1rem; }
   .hero__title span { display: block; }
-  .hero__sub { color: var(--text-muted); font-size: clamp(1.02rem, 2.4vw, 1.2rem); margin: 0 0 1.75rem; max-width: 38rem; }
+  .hero__sub { color: var(--text-muted); font-size: clamp(1.02rem, 2.4vw, 1.2rem); margin: 0 0 .85rem; max-width: 40rem; }
+  .hero__price { margin: 0 0 .9rem; font-size: clamp(1.2rem, 3vw, 1.55rem); font-weight: 600; letter-spacing: -.03em; color: var(--rose-100); }
+  .hero .trust { margin-bottom: 1.35rem; }
+  .hero__ctas { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: 1.75rem; }
+  @media (max-width: 767px) {
+    /* Op mobiel staat dezelfde actie in de sticky balk. */
+    .hero__ctas .btn--primary { display: none; }
+  }
   .choices { display: grid; gap: .75rem; margin-bottom: 1rem; }
   @media (min-width: 640px) { .choices { grid-template-columns: 1fr 1fr; max-width: 52rem; } }
   .choice {
@@ -452,7 +468,6 @@ const jsonLd = [
   .choice__txt strong { font-size: 1.08rem; line-height: 1.25; }
   .choice__txt small { color: var(--rose-200); font-size: .88rem; font-weight: 500; }
   .choice :global(.choice__arrow) { color: var(--rose-300); flex: none; }
-  .hero__wa { margin-bottom: 1.75rem; }
   .trust { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .5rem 1.1rem; color: var(--text-muted); font-size: .9rem; }
   .trust li { display: inline-flex; align-items: center; gap: .4rem; }
 
@@ -475,6 +490,7 @@ const jsonLd = [
   .plan--popular { border-color: var(--rose-400); box-shadow: var(--shadow-glow); background: linear-gradient(180deg, rgba(232,116,143,.12), rgba(255,255,255,.03)); }
   .badge { position: absolute; top: -.7rem; left: 1.25rem; background: var(--grad-rose); color: #1a070d; font-size: .75rem; font-weight: 700; padding: .25rem .7rem; border-radius: 999px; }
   .plan__hours { margin: 0; font-weight: 600; color: var(--text-muted); }
+  .plan__who { margin: .35rem 0 0; color: var(--rose-200); font-size: .88rem; line-height: 1.35; }
   .plan__price { margin: .25rem 0 .6rem; }
   .plan__amount { font-size: 2.4rem; font-weight: 700; letter-spacing: -.04em; line-height: 1; }
   .plan__per { color: var(--text-muted); font-size: .95rem; }
@@ -492,20 +508,21 @@ const jsonLd = [
   .usp { display: flex; gap: .6rem; align-items: flex-start; margin: 1.25rem 0 0; color: var(--text-muted); font-size: .95rem; }
   .usp :global(.inf) { margin-top: .2rem; }
 
-  /* Productiedag */
-  .prod { display: grid; gap: 2rem; padding: clamp(1.4rem, 4vw, 2.5rem); border-color: var(--rose-400); background: radial-gradient(40rem 20rem at 0% 0%, rgba(232,116,143,.16), transparent 70%), var(--surface); }
-  @media (min-width: 900px) { .prod { grid-template-columns: 1.15fr 1fr; align-items: center; } }
+  /* Content Day */
+  .prod { padding: clamp(1.4rem, 4vw, 2.5rem); border-color: var(--rose-400); background: radial-gradient(40rem 20rem at 0% 0%, rgba(232,116,143,.16), transparent 70%), var(--surface); }
   .prod .lead { margin-bottom: 1.1rem; }
-  .prod__price { margin: 0 0 1.1rem; }
-  .checks { list-style: none; padding: 0; margin: 0 0 1.5rem; display: grid; gap: .55rem; }
-  .checks li { display: flex; align-items: center; gap: .6rem; }
-  .checks :global(.check) { color: #1a070d; background: var(--grad-rose); border-radius: 50%; padding: 3px; flex: none; }
+  .prod__price { margin: 0 0 1.35rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .45rem .7rem; }
+  .prod__from, .tier__from { color: var(--text-muted); font-size: 1rem; font-weight: 600; }
+  .tiers { list-style: none; padding: 0; margin: 0 0 1.5rem; display: grid; gap: .75rem; }
+  @media (min-width: 800px) { .tiers { grid-template-columns: repeat(3, 1fr); } }
+  .tier { display: flex; flex-direction: column; gap: .2rem; padding: 1.1rem 1.1rem 1.15rem; border-radius: var(--radius-sm); background: var(--surface-strong); border: 1px solid var(--hairline); }
+  .tier__name { margin: 0; font-size: 1.2rem; font-weight: 700; letter-spacing: -.02em; }
+  .tier__detail, .tier__note { margin: 0; color: var(--text-muted); }
+  .tier__note { color: var(--text); }
+  .tier__price { margin: .45rem 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem .5rem; }
+  .tier__price .plan__amount { font-size: 1.7rem; }
+  .tier__via { margin: .55rem 0 0; color: var(--rose-200); font-weight: 600; }
   .prod__ctas { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 1.25rem; }
-  .weeks { list-style: none; padding: 0; margin: 0; display: grid; gap: .6rem; position: relative; }
-  .week { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .8rem 1rem; border-radius: var(--radius-sm); background: var(--surface-strong); border: 1px solid var(--hairline); position: relative; }
-  .week__n { font-weight: 700; }
-  .week__items { display: flex; gap: .4rem; flex-wrap: wrap; justify-content: flex-end; }
-  .chip { font-size: .82rem; padding: .25rem .6rem; border-radius: 999px; background: rgba(232,116,143,.14); color: var(--rose-100); white-space: nowrap; }
 
   /* Rollen */
   .roles { list-style: none; padding: 0; margin: 1.25rem 0 0; display: grid; gap: .75rem; }
@@ -543,12 +560,13 @@ const jsonLd = [
   @media (max-width: 767px) {
     body { padding-bottom: calc(var(--sticky-h) + env(safe-area-inset-bottom)); }
     .sticky {
-      display: grid; grid-template-columns: 1fr 1fr; gap: .6rem;
+      display: grid; grid-template-columns: 1.65fr .85fr; gap: .55rem;
       position: fixed; z-index: 60; left: 0; right: 0; bottom: 0;
       padding: .7rem clamp(1.1rem, 5vw, 2rem) calc(.7rem + env(safe-area-inset-bottom));
       background: rgba(6, 6, 7, .9); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
       border-top: 1px solid var(--hairline);
     }
+    .sticky .btn { white-space: nowrap; font-size: .88rem; padding-inline: .65rem; }
   }
 
   @media (prefers-reduced-motion: reduce) {
